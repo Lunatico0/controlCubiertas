@@ -22,7 +22,7 @@
 
 ## 🟡 Bug 2 — La fecha de alta se guarda corrida un día
 
-- **Estado:** `[ ]` pendiente
+- **Estado:** `[x]` CERRADO (2026-12-15). El alta ya mandaba la fecha anclada al mediodía (`dateOnlyToLocalNoon` en AltaDrawer y el validator ancla a `T12:00:00.000Z`). Quedaba un caso latente en `correctData` (la fecha del formulario no se anclaba y además `addHistoryEntry` la pisaba con "ahora"): ahora se ancla y se respeta. Cubierto por `correccionesContrato.api.test.js`.
 - **Severidad:** menor
 - **Síntoma:** Cargué `17/6/2026` como fecha de alta y la cubierta quedó con `16/6/2026`.
 - **Realidad:** La entrada de "Asignación" (que usa fecha del servidor) quedó correcta en `17/6`. El desfase es solo en el campo manual del form de alta.
@@ -50,7 +50,7 @@
 
 ## 🔵 Observación de UX — N° de orden obligatorio en el front, opcional en el back
 
-- **Estado:** `[ ]` a decidir
+- **Estado:** `[x]` ALINEADO. El backend exige el N° de orden en todas las mutaciones (alta, estado, asignar, desasignar, corregir, corregir historial y deshacer). Cubierto por `contratoNumeroOrden.api.test.js` y `correccionesContrato.api.test.js`.
 - **Detalle:** El frontend exige `N° de orden` en el alta y en la asignación (`"El número de orden es obligatorio"`), pero el backend lo acepta como opcional. Hay una desalineación de contrato front/back. Decidir cuál es la fuente de verdad y alinear.
 
 ---
@@ -69,7 +69,7 @@
 ## 🔵 Limpieza — console.log de debug
 
 - **Estado:** `[x]` hecho en hito 2b — quitados de `tire.service.js` (kmAlta/kmBaja/kmRecorridos) y `tire.controller.js` ("🧾 Receipt recibido").
-- **Pendiente relacionado:** `backend/src/services/tire.service.logged.js` es **código muerto** (nadie lo importa; el service en uso es `tire.service.js`). Eliminar en una limpieza futura.
+- **Pendiente relacionado:** `[x]` `backend/src/services/tire.service.logged.js` ya no existe (verificado el 2026-12-15).
 
 ## 🟠 Bug 6: desasignar una cubierta sin "Alta" en el historial daba 500
 
@@ -80,12 +80,12 @@
 
 ## 🟠 Riesgo abierto: desasignar no es transaccional
 
-- **Estado:** `[ ]` pendiente.
+- **Estado:** `[x]` RESUELTO (2026-12-15). Ahora se guardan cubierta y vehículo primero y recién después se reserva el número y se escribe el historial; si eso falla, se restaura lo guardado y se relanza. Un rechazo de validación no quema número. Cubierto por `desasignarTransaccional.api.test.js`.
 - **Detalle:** `unassignVehicle` (services/tire.service.js) escribe la entrada de historial y reserva el número de comprobante ANTES de `tire.save()`. Si el save falla, queda una Desasignación huérfana y se quema un correlativo. Fix propuesto: hacerlo en una sesión/transacción de Mongo o guardar la cubierta primero y compensar si falla el historial.
 
 ## 🔵 Observación de UX: toast de error con prefijo "Error desconocido"
 
-- **Estado:** `[ ]` pendiente.
+- **Estado:** `[x]` RESUELTO (2026-12-15). Cada acción tiene su contexto ("No se pudo asignar", "No se pudo desasignar"...) y los errores con campo se pintan en el formulario.
 - **Detalle:** los errores de validación del backend se muestran como "Error desconocido: <mensaje>", con ícono de tacho. El mensaje es conocido; el prefijo confunde al operario. Revisar el mapeo de errores del cliente.
 
 ## 🛠️ Scripts de utilidad (backend/scripts/)
