@@ -71,10 +71,27 @@
 - **Estado:** `[x]` hecho en hito 2b — quitados de `tire.service.js` (kmAlta/kmBaja/kmRecorridos) y `tire.controller.js` ("🧾 Receipt recibido").
 - **Pendiente relacionado:** `backend/src/services/tire.service.logged.js` es **código muerto** (nadie lo importa; el service en uso es `tire.service.js`). Eliminar en una limpieza futura.
 
+## 🟠 Bug 6: desasignar una cubierta sin "Alta" en el historial daba 500
+
+- **Estado:** `[x]` RESUELTO el 2026-12-15 (backend `b43ccaa`). Cubierto por `src/tests/integration/desasignarSinAlta.test.js`.
+- **Síntoma:** en la prueba en tablet, desasignar la #105 devolvió 500 "Tire validation failed: status required" y dejó una entrada de Desasignación huérfana.
+- **Causa:** `recalculateTireState` (utils.js) arranca de cero y espera una entrada `Alta`. Una cubierta sembrada o importada sin esa entrada quedaba con `status` nulo. Además el recálculo ignoraba los km del alta (5000 km pasaban a 2000).
+- **Fix:** el recálculo suma los km del `Alta`/`Corrección-Alta` y, si no hay alta, conserva el status y los km que ya tiene la cubierta.
+
+## 🟠 Riesgo abierto: desasignar no es transaccional
+
+- **Estado:** `[ ]` pendiente.
+- **Detalle:** `unassignVehicle` (services/tire.service.js) escribe la entrada de historial y reserva el número de comprobante ANTES de `tire.save()`. Si el save falla, queda una Desasignación huérfana y se quema un correlativo. Fix propuesto: hacerlo en una sesión/transacción de Mongo o guardar la cubierta primero y compensar si falla el historial.
+
+## 🔵 Observación de UX: toast de error con prefijo "Error desconocido"
+
+- **Estado:** `[ ]` pendiente.
+- **Detalle:** los errores de validación del backend se muestran como "Error desconocido: <mensaje>", con ícono de tacho. El mensaje es conocido; el prefijo confunde al operario. Revisar el mapeo de errores del cliente.
+
 ## 🛠️ Scripts de utilidad (backend/scripts/)
 
 - [backend/scripts/inspect-db.js](backend/scripts/inspect-db.js) — inspecciona colecciones/volumen de la DB (solo lectura).
 - [backend/scripts/seed-fake-db.js](backend/scripts/seed-fake-db.js) — clona la DB a `<DB>-Demo` anonimizando patentes/móviles/series. Idempotente. Solo escribe en la `-Demo`.
 - [backend/scripts/verify-demo.js](backend/scripts/verify-demo.js) — valida integridad referencial y compara origen vs demo.
 
-_Última actualización: 2026-06-17_
+_Última actualización: 2026-12-15_
