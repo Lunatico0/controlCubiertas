@@ -1,0 +1,12 @@
+{
+  "appId": "com.tireops.app",
+  "appName": "TireOps",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
