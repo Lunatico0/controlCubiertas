@@ -1,4 +1,4 @@
-package com.tireops.app;
+package com.codebypittana.tireops;
 
 import android.os.Bundle;
 import android.webkit.WebView;

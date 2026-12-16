@@ -1,4 +1,4 @@
-package com.tireops.app;
+package com.codebypittana.tireops;
 
 import android.content.Context;
 import android.content.Intent;

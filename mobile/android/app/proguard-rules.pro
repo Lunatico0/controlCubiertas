@@ -21,4 +21,4 @@
 #-renamesourcefileattribute SourceFile
 
 # Plugin local de TireOps: Capacitor lo encuentra por reflexión (anotación + métodos públicos).
--keep class com.tireops.app.TireOpsNativePlugin { *; }
+-keep class com.codebypittana.tireops.TireOpsNativePlugin { *; }

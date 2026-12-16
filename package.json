@@ -1,6 +1,6 @@
 {
   "name": "controlcubiertas",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "description": "Aplicación de escritorio para TireOps",
   "author": "Patricio Pittana",
   "main": "desktop/main.js",
@@ -19,7 +19,7 @@
     "electron-builder": "^26.15.3"
   },
   "build": {
-    "appId": "com.tireops.app",
+    "appId": "com.codebypittana.tireops",
     "productName": "TireOps",
     "publish": {
       "provider": "github",
@@ -52,6 +52,7 @@
       }
     },
     "nsis": {
+      "guid": "21047ae8-9f32-5cb8-a492-7879a15fa790",
       "oneClick": false,
       "perMachine": true,
       "allowToChangeInstallationDirectory": true,
