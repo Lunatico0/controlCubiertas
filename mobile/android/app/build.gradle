@@ -1,0 +1,83 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+// La versión sale del package.json del RAÍZ, la misma que el instalador de escritorio y que el tag
+// del release (release.yml exige que coincidan). versionCode = MAJOR*10000 + MINOR*100 + PATCH:
+// siempre crece con la versión, que es lo que Android exige para aceptar una actualización.
+def appVersion = new JsonSlurper().parse(rootProject.file('../../package.json')).version
+def (vMajor, vMinor, vPatch) = appVersion.tokenize('.').collect { it.replaceAll('[^0-9]', '') as int }
+def appVersionCode = vMajor * 10000 + vMinor * 100 + vPatch
+
+// Firma de release: el keystore vive FUERA del repo. Su ruta y alias van en un properties (por
+// default ~/tireops-android/keystore.properties, o TIREOPS_KEYSTORE_PROPS) y las contraseñas
+// SÓLO por variable de entorno (TIREOPS_KS_PASS, y TIREOPS_KEY_PASS si es distinta), nunca en
+// un archivo. Sin eso, assembleRelease sale sin firmar y no se puede instalar.
+def ksPropsFile = file(System.getenv('TIREOPS_KEYSTORE_PROPS') ?: "${System.getProperty('user.home')}/tireops-android/keystore.properties")
+def ksProps = new Properties()
+if (ksPropsFile.exists()) ksPropsFile.withInputStream { ksProps.load(it) }
+def ksPass = System.getenv('TIREOPS_KS_PASS')
+def canSign = ksProps.getProperty('storeFile') && ksPass
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+android {
+    namespace = "com.tireops.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.tireops.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode appVersionCode
+        versionName appVersion
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (canSign) {
+                storeFile file(ksProps.getProperty('storeFile'))
+                storePassword ksPass
+                keyAlias ksProps.getProperty('keyAlias')
+                keyPassword System.getenv('TIREOPS_KEY_PASS') ?: ksPass
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (canSign) signingConfig signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

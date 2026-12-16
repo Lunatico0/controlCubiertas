@@ -1,0 +1,9 @@
+# Generado: el build del frontend (npm run build:android) y los APK.
+node_modules/
+www/
+dist/
+*.apk
+# El keystore y sus datos viven FUERA del repo (~/tireops-android). Por las dudas:
+*.jks
+*.keystore
+keystore.properties

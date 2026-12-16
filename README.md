@@ -60,6 +60,7 @@ todas las peticiones que reciben un 401 simultáneo, para no disparar N refreshe
 | Backend | Vercel, como función serverless (`api/index.js`) |
 | Frontend web | Vercel |
 | App de escritorio | GitHub Releases, con actualización automática vía electron-updater |
+| App Android (tablet) | APK firmado en el mismo GitHub Release, con actualizador propio (ver [docs/ANDROID.md](docs/ANDROID.md)) |
 | Base de datos | MongoDB Atlas, una base por empresa |
 
 ---
@@ -160,6 +161,7 @@ npm run electron
 | `npm test` | vitest + jsdom + testing-library |
 | `npm run build:web` | Build para Vercel |
 | `npm run build:electron` | Build para Electron, sale a `../desktop/build` |
+| `npm run build:android` | Build para la app Android, sale a `../mobile/www` |
 | `npm run lint` | eslint |
 | `npm run check:case` | Imports con el case exacto del filesystem |
 | `npm run check:dead` | Archivos que ya no se alcanzan desde `main.jsx` |
@@ -207,6 +209,7 @@ versión del tag coincida con la del `package.json` de la raíz y del frontend.
 | [ART-DIRECTION.md](ART-DIRECTION.md) | Sistema visual: tipografía, color, espaciado |
 | [DESIGN-CONTEXT.md](DESIGN-CONTEXT.md) · [DESIGN-SCREENS.md](DESIGN-SCREENS.md) | Contexto y catálogo de pantallas |
 | [ADMIN-PORTAL-SPEC.md](ADMIN-PORTAL-SPEC.md) | Especificación del panel de administración |
+| [docs/ANDROID.md](docs/ANDROID.md) | App Android: build del APK, firma, actualizador, impresión e instalación en la tablet |
 
 ---
 
