@@ -1,6 +1,6 @@
 {
   "name": "tireops-mobile",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "private": true,
   "description": "App Android de TireOps (Capacitor) para la tablet del taller",
   "scripts": {
