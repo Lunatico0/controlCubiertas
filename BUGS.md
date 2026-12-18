@@ -1,6 +1,6 @@
-# 🐞 Bugs a resolver — TireOps
+# Bugs de TireOps
 
-> Detectados en el E2E del 2026-06-17 (Chrome DevTools MCP). La app funciona end-to-end y persiste en Atlas; estos son problemas de la **capa cliente**, no de datos.
+> **No hay bugs abiertos conocidos** (revisado el 2026-12-17). Lo de abajo es el historial de los que se encontraron y cómo se cerraron, para no volver a "descubrirlos". Los primeros salieron del E2E del 2026-06-17 (Chrome DevTools MCP).
 
 ---
 
@@ -94,4 +94,4 @@
 - [backend/scripts/seed-fake-db.js](backend/scripts/seed-fake-db.js) — clona la DB a `<DB>-Demo` anonimizando patentes/móviles/series. Idempotente. Solo escribe en la `-Demo`.
 - [backend/scripts/verify-demo.js](backend/scripts/verify-demo.js) — valida integridad referencial y compara origen vs demo.
 
-_Última actualización: 2026-12-15_
+_Última actualización: 2026-12-17_
