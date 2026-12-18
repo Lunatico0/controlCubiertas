@@ -3,7 +3,7 @@
 **TireOps** es el software de gestión de cubiertas de flota que usan los talleres y las empresas
 de transporte para saber, en cualquier momento, dónde está cada cubierta, cuánto kilometraje
 lleva encima y qué le pasó en el camino. Se distribuye como **app de escritorio para Windows** y
-como **aplicación web**, contra el mismo backend.
+como **aplicación web** y como **app Android** para la tablet del taller, contra el mismo backend.
 
 > El repositorio todavía se llama `controlCubiertas` por historia: el producto pasó a llamarse
 > TireOps en la versión 2.0.0 y ese es el nombre en la UI, el instalador y los comprobantes.
@@ -23,18 +23,20 @@ como **aplicación web**, contra el mismo backend.
   registrada al lado del original en vez de pisarlo.
 - **Panel de administración**: reportes de kilometraje por marca y por vehículo, mapa de calor
   de desgaste por posición del eje, histórico de comprobantes, usuarios y datos de la empresa.
-- **Actualizaciones automáticas** de la app de escritorio desde GitHub Releases.
+- **Actualizaciones automáticas** de la app de escritorio y de la de Android desde GitHub Releases.
+- **Recuperación de contraseña** con un código personal de un solo uso.
 
 ---
 
 ## Arquitectura
 
-Tres repositorios: la raíz (Electron y el pipeline de release) y dos **submódulos de git** con
+Tres repositorios: la raíz (Electron, la app Android en `mobile/` y el pipeline de release) y dos **submódulos de git** con
 repo propio, montados en `backend/` y `frontend/`.
 
 | Capa | Repo | Stack |
 |------|------|-------|
 | Escritorio | raíz | Electron 44, electron-builder, electron-updater |
+| Android | raíz (`mobile/`) | Capacitor 9, plugin nativo propio (actualizador e impresión) |
 | Frontend | [ControlCubiertas-Frontend](https://github.com/Lunatico0/ControlCubiertas-Frontend) | React 18, Vite 6, Tailwind 4, MUI 6, react-router 7, recharts, Sentry |
 | Backend | [ControlCubiertas-Backend](https://github.com/Lunatico0/ControlCubiertas-Backend) | Node ESM, Express 4, Mongoose 8, Zod 4, JWT, Swagger, Sentry |
 
@@ -200,16 +202,42 @@ versión del tag coincida con la del `package.json` de la raíz y del frontend.
 
 ---
 
+## Estado del proyecto (17/12/2026)
+
+Versión vigente: **2.5.5**, en producción en TMBC en PC (Windows) y en la tablet (Android).
+
+**Hecho**
+
+- Multi-tenant completo: control plane, una base por empresa, auth con refresh, roles, provisioning por script.
+- Panel de administración, reportes, comprobantes configurables, estados configurables por empresa, demo efímera.
+- Apps de escritorio (Windows) y Android, ambas con actualizador propio.
+- Seguridad HTTP: helmet, CORS restringible con `CORS_ORIGINS` y límite de intentos en el login.
+- Backups de las bases por tenant.
+- Los bugs de `BUGS.md` están todos cerrados.
+- CI en los tres repos, `main` protegida y release por tag.
+
+**Pendiente real**
+
+- Mails de los administradores de TMBC.
+- Instalación en las PC de las sucursales de TMBC.
+- Permisos por usuario (más finos que operativo y admin): se diseña aparte.
+- Dominio propio (enero de 2027).
+- Firma de código del instalador de Windows (hoy sin firmar, ver más arriba).
+- Automatizar el APK en el CI (hoy se arma a mano porque necesita el keystore).
+
+---
+
 ## Documentación
 
 | Archivo | Contenido |
 |---------|-----------|
 | [CLAUDE.md](CLAUDE.md) | Convenciones del repositorio, gotchas y semántica no obvia del dominio |
 | [BUGS.md](BUGS.md) | Bugs conocidos abiertos, con su análisis |
-| [ART-DIRECTION.md](ART-DIRECTION.md) | Sistema visual: tipografía, color, espaciado |
-| [DESIGN-CONTEXT.md](DESIGN-CONTEXT.md) · [DESIGN-SCREENS.md](DESIGN-SCREENS.md) | Contexto y catálogo de pantallas |
-| [ADMIN-PORTAL-SPEC.md](ADMIN-PORTAL-SPEC.md) | Especificación del panel de administración |
+| [ART-DIRECTION.md](ART-DIRECTION.md) | Sistema visual: color, tipografía, superficies y lista negra |
+| [ADMIN-PORTAL-SPEC.md](ADMIN-PORTAL-SPEC.md) | Qué hace hoy el panel de administración |
 | [docs/ANDROID.md](docs/ANDROID.md) | App Android: build del APK, firma, actualizador, impresión e instalación en la tablet |
+| [docs/instalar-en-windows.md](docs/instalar-en-windows.md) | Guía para instalar en una PC (aviso de SmartScreen incluido) |
+| [backend/README.md](backend/README.md) · [frontend/README.md](frontend/README.md) | Comandos y estructura de cada submódulo |
 
 ---
 

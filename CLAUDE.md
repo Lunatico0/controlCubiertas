@@ -4,7 +4,7 @@
 
 - Repo raíz: `e:\Workspace\CodeByPittana\controlCubiertas` (Windows, PowerShell primario, Bash disponible).
 - Producto: **TireOps** (el repo sigue llamándose `controlCubiertas` por historia).
-- Tres repos: raíz (Electron + release) y dos **submódulos** con repo propio:
+- Tres repos: raíz (Electron, app Android en `mobile/` y release) y dos **submódulos** con repo propio:
   - `backend/` → `Lunatico0/ControlCubiertas-Backend`
   - `frontend/` → `Lunatico0/ControlCubiertas-Frontend`
 - Ramas: trabajo diario en `feat/...`, integración en `develop`, `main` es la versión vigente / demo.
@@ -29,8 +29,9 @@
 
 | Capa | Stack |
 |------|-------|
-| Desktop | Electron 34 + electron-builder + electron-updater |
-| Frontend | React 18, Vite 6, Tailwind 4, MUI 6, react-hook-form, react-router 7, recharts, SweetAlert2, Sentry |
+| Desktop | Electron 44 + electron-builder + electron-updater |
+| Android | Capacitor 9 en `mobile/` (ver [docs/ANDROID.md](docs/ANDROID.md)) |
+| Frontend | React 18, Vite 6, Tailwind 4, MUI 6, react-hook-form, react-router 7, recharts, Sentry |
 | Backend | Node ESM, Express 4, Mongoose 8, Zod 4, JWT, Swagger, Sentry |
 | DB | MongoDB Atlas, **DB por tenant** |
 | Deploy | Backend en Vercel serverless (`api/index.js`), frontend web en Vercel, desktop por GitHub Releases |
@@ -49,6 +50,9 @@ npm test               # jest con --experimental-vm-modules (ESM)
 
 # desktop (desde la raíz)
 npm run build          # build-react + electron-builder
+
+# Android (el APK se arma a mano, necesita el keystore)
+powershell -File mobile/scripts/build-apk.ps1   # sale a mobile/dist/TireOps-X.Y.Z.apk
 ```
 
 Setup: `.env` en `backend/` con `CONTROL_PLANE_URI` y `MONGO_URI`; `.env` en `frontend/` con `VITE_API_URL`. `VITE_SENTRY_DSN` es opcional (sin DSN, Sentry queda apagado). Verificar conectividad con `node scripts/check-env.js`.
@@ -68,7 +72,7 @@ Los tres repos tienen `.github/workflows/ci.yml` (push a cualquier rama + PR, No
 
 | Repo | Qué corre |
 |------|-----------|
-| frontend | check de case de imports → `npm test` → `build:web` → check de peso del bundle |
+| frontend | check de case de imports → código muerto (`check:dead`) → lint → `npm test` → `build:web` → check de peso del bundle |
 | backend | `npm test` (el suite es hermético, no necesita ningún secreto) |
 | raíz | checkout recursivo (**falla si el raíz referencia un commit de submódulo no pusheado**) → build del renderer para Electron |
 
@@ -84,7 +88,7 @@ npm run check:bundle  # peso de los chunks contra dist/ (requiere haber buildead
 ## 4. Reglas del repo
 
 - **TDD estricto**: test primero, RED → GREEN. Sin excepción.
-- **El suite de tests del backend es hermético.** Los 37 archivos que tocan DB usan `mongodb-memory-server`; ninguno lee `MONGO_URI` ni `CONTROL_PLANE_URI`. Verificado el 2026-08-25 corriendo el suite completo con las dos variables apuntando a un host inexistente: 169 pasan, 1 skipped. Se puede correr entero sin miedo.
+- **El suite de tests del backend es hermético.** Los archivos de test que tocan DB usan `mongodb-memory-server`; ninguno lee `MONGO_URI` ni `CONTROL_PLANE_URI`. Verificado el 2026-08-25 corriendo el suite completo con las dos variables apuntando a un host inexistente. Se puede correr entero sin miedo.
 - **El frontend tiene tests desde el 2026-08-26**: vitest + jsdom + testing-library, en `frontend/src/tests/`. La config vive en `vitest.config.js` SEPARADA de `vite.config.js` a propósito: `vite build` no lee ese archivo, así que el build de producción nunca importa vitest. Los alias se heredan por `mergeConfig`, no hay que duplicarlos.
 - Frontend: imports por alias (`@/`, `@components`, `@context`, `@constants`, `@utils`, `@hooks`, `@api`), nunca rutas relativas largas.
 - **Un solo sistema de diseño** (desde el 2026-08-28): `components/common/` es donde vive TODO lo compartido. `@utils/tokens` (`tituloPantalla`, `button.lime`) más las variables CSS de `index.css` son la única fuente de verdad para colores, radios, espaciado y transiciones. No hay paleta alternativa.
@@ -98,8 +102,11 @@ npm run check:bundle  # peso de los chunks contra dist/ (requiere haber buildead
 - Los **scripts** de `backend/scripts/` son lo peligroso, no los tests (ver punto siguiente).
 - Los scripts de `backend/scripts/` (`seed-*`, `migrate-*`, `repair-*`, `sanitize-*`) **escriben en DBs reales**. Leer el script entero antes de ejecutarlo y confirmar contra qué tenant apunta.
 - `desktop/build/` y `frontend/dist/` son **generados**. Editar la fuente, nunca el output.
-- `.saas-roadmap/` está gitignoreada a propósito (planificación interna). No commitearla.
-- Bugs abiertos y su análisis viven en [BUGS.md](BUGS.md). Consultarlo antes de "descubrir" un bug ya documentado.
+- `.saas-roadmap/` está gitignoreada a propósito (planificación interna). No commitearla. Todas sus fases están hechas; el estado vigente y lo pendiente están en la sección "Estado del proyecto" del [README](README.md).
+- Los logs, `tree.txt` y `example/` del backend están gitignoreados: no se versionan.
+- En `mobile/dist/` queda sólo el APK de la versión vigente (está gitignoreado, los viejos se borran).
+- [BUGS.md](BUGS.md) es el historial de bugs y cómo se cerraron (hoy no hay ninguno abierto). Consultarlo antes de "descubrir" un bug ya documentado.
+- El sistema visual está en [ART-DIRECTION.md](ART-DIRECTION.md) (la lista negra la hacen cumplir tests).
 
 ## 6. Semántica no obvia del dominio
 
