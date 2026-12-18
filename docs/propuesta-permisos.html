@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permisos por usuario</title>
+<style>
+  :root {
+    --bg: #f6f7f4; --card: #ffffff; --tx: #1c2321; --tx2: #5b6662; --bd: #dfe3df;
+    --lime: #6a9c12; --lime-bg: #eef6dc; --red: #c0392b; --red-bg: #fdecea;
+    --blue: #1f6fb2; --blue-bg: #e6f0fa; --amber: #a46a00; --amber-bg: #fff4dc;
+    --mock-bg: #14191a; --mock-card: #1d2426; --mock-tx: #e9efec; --mock-tx2: #93a19c; --mock-bd: #2c3537; --mock-lime: #b6e33d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101414; --card: #181e1f; --tx: #e6ebe9; --tx2: #9aa6a2; --bd: #2a3234;
+      --lime: #b6e33d; --lime-bg: #1f2a12; --red: #ff8a7a; --red-bg: #3a1a17;
+      --blue: #7ab8f0; --blue-bg: #14263a; --amber: #f2c063; --amber-bg: #33270f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 44px 0 12px; padding-top: 12px; border-top: 1px solid var(--bd); }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  p, li { color: var(--tx); }
+  .sub { color: var(--tx2); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 16px 18px; margin: 12px 0; }
+  .reco { border: 2px solid var(--lime); background: var(--lime-bg); }
+  .warn { border-left: 4px solid var(--amber); background: var(--amber-bg); }
+  .bad { border-left: 4px solid var(--red); background: var(--red-bg); }
+  code { background: color-mix(in srgb, var(--tx2) 14%, transparent); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bd); vertical-align: top; }
+  th { color: var(--tx2); font-weight: 600; font-size: 13px; }
+  .tbl-wrap { overflow-x: auto; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+  .t-ok { background: var(--lime-bg); color: var(--lime); }
+  .t-no { background: var(--red-bg); color: var(--red); }
+  .t-mid { background: var(--amber-bg); color: var(--amber); }
+  .t-blue { background: var(--blue-bg); color: var(--blue); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+  .pros li::marker { content: "+  "; color: var(--lime); font-weight: 700; }
+  .cons li::marker { content: "-  "; color: var(--red); font-weight: 700; }
+  .toc a { color: var(--blue); }
+
+  /* Bocetos: imitan el portal oscuro de TireOps */
+  .mock { background: var(--mock-bg); color: var(--mock-tx); border-radius: 14px; padding: 18px; margin: 14px 0; border: 1px solid var(--mock-bd); font-size: 14px; }
+  .mock .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mock .who { display: flex; gap: 10px; align-items: center; }
+  .mock .av { width: 36px; height: 36px; border-radius: 8px; background: #2a3a1a; color: var(--mock-lime); display: grid; place-items: center; font-weight: 700; }
+  .mock .muted { color: var(--mock-tx2); font-size: 12.5px; }
+  .mock .btn { border: 1px solid var(--mock-bd); background: var(--mock-card); color: var(--mock-tx); padding: 7px 12px; border-radius: 8px; font-size: 13px; }
+  .mock .btn.pri { background: var(--mock-lime); color: #14191a; border-color: var(--mock-lime); font-weight: 700; }
+  .mock .grp { background: var(--mock-card); border: 1px solid var(--mock-bd); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .mock .gh { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; gap: 8px; }
+  .mock .row { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; }
+  .mock .box { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--mock-tx2); flex: none; margin-top: 1px; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .mock .box.on { background: var(--mock-lime); border-color: var(--mock-lime); color: #14191a; }
+  .mock .box.part { background: #4a5a24; border-color: var(--mock-lime); color: var(--mock-lime); }
+  .mock .danger { color: #ff9b8c; font-size: 11.5px; font-weight: 700; margin-left: 6px; }
+  .mock .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+  .mock .chip { border: 1px solid var(--mock-bd); border-radius: 999px; padding: 6px 12px; font-size: 13px; background: var(--mock-card); }
+  .mock .chip.sel { border-color: var(--mock-lime); color: var(--mock-lime); }
+  .mock .note { background: #24301a; color: var(--mock-lime); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; margin: 8px 0; }
+  .mock .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 700px) { .mock .cols { grid-template-columns: 1fr; } }
+  .mock .seg { display: inline-flex; border: 1px solid var(--mock-bd); border-radius: 8px; overflow: hidden; }
+  .mock .seg span { padding: 6px 12px; font-size: 13px; }
+  .mock .seg span.on { background: var(--mock-lime); color: #14191a; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Permisos por usuario en TireOps</h1>
+<p class="sub">Propuesta de diseño para TMBC (10 a 15 usuarios, varias sucursales). Sólo diseño: no hay nada programado. Fecha: 17/12/2026.</p>
+
+<div class="card reco">
+  <strong>Recomendación en una línea:</strong> opción B, permisos tildados por persona con 3 plantillas que sólo pre-tildan al crear el usuario, y una "llave" (Gestionar usuarios y permisos) que el sistema nunca deja quedar sin dueño. Sucursales, en una segunda etapa y sólo si de verdad alguien no debe ver lo de otra sucursal.
+</div>
+
+<p class="toc">Índice: <a href="#hoy">1. Cómo está hoy</a> · <a href="#lista">2. Lista de permisos</a> · <a href="#opciones">3. Opciones</a> · <a href="#llave">4. Que nunca falte un admin</a> · <a href="#reco">5. Recomendación</a> · <a href="#tecnico">6. Notas técnicas</a></p>
+
+<!-- ============================================================= -->
+<h2 id="hoy">1. Cómo está hoy</h2>
+
+<p>Hay <strong>dos roles</strong> guardados en el usuario (<code>backend/src/models/control/user.schema.js</code>, campo <code>role</code>):</p>
+<div class="tbl-wrap"><table>
+  <tr><th>Rol</th><th>En pantalla</th><th>Qué puede</th></tr>
+  <tr><td><code>operator</code></td><td>Operario: "Usa la app día a día"</td><td>Toda la operación: cubiertas, vehículos, correcciones, deshacer, descartar, imprimir. No entra al panel. No puede bajar los km de un vehículo.</td></tr>
+  <tr><td><code>tenant-admin</code></td><td>Administrador: "Todo + este panel"</td><td>Todo lo anterior + panel <code>/admin</code> (Resumen, Reportes, Usuarios, Empresa, Comprobantes, Editor de comprobante) + bajar km con motivo.</td></tr>
+</table></div>
+
+<h3>Dónde se chequea</h3>
+<div class="tbl-wrap"><table>
+  <tr><th>Lugar</th><th>Archivo</th><th>Chequeo</th></tr>
+  <tr><td>Backend: todo el panel</td><td><code>routes/admin.routes.js:45</code></td><td><code>requireRole('tenant-admin')</code> sobre usuarios, resumen, reportes, comprobantes y empresa.</td></tr>
+  <tr><td>Backend: bajar km</td><td><code>controller/vehicle.controller.js:50</code></td><td>Si no es admin, 403.</td></tr>
+  <tr><td>Backend: resto de la operación</td><td><code>routes/tire.routes.js</code>, <code>vehicle.routes.js</code></td><td><strong>Ninguno.</strong> Cualquier usuario logueado puede todo (alta, asignar, descartar, corregir, deshacer, tipos de vehículo, ejes).</td></tr>
+  <tr><td>Backend: anti-bloqueo</td><td><code>services/userAdmin.service.js:40 y :58</code></td><td>No se puede desactivar al único admin activo, ni quitarse a uno mismo el rol de admin.</td></tr>
+  <tr><td>Frontend: acceso al panel</td><td><code>context/AuthContext.jsx:63</code>, <code>components/Auth/RequireAuth.jsx</code></td><td><code>isAdmin = role === "tenant-admin"</code>; las rutas <code>/admin</code> llevan <code>requireAdmin</code>.</td></tr>
+  <tr><td>Frontend: botón al panel y bajar km</td><td><code>Operativa/OperativaLayout.jsx</code>, <code>Operativa/RegistrarKm.jsx</code></td><td>Se muestra sólo si <code>isAdmin</code>.</td></tr>
+  <tr><td>Frontend: pantalla de usuarios</td><td><code>Portal/Users.jsx</code>, <code>Portal/UserForm.jsx</code></td><td>Lista con una pastilla de rol, y al crear o editar se elige entre dos tarjetas: Operario o Administrador.</td></tr>
+</table></div>
+
+<div class="card warn">
+  <strong>Dato importante:</strong> hoy el backend casi no controla nada fuera del panel. Cualquier diseño nuevo implica poner un chequeo en unos 30 endpoints del backend, no sólo esconder botones. Esconder botones sin el chequeo del backend no es seguridad.
+</div>
+<div class="card warn">
+  <strong>Sucursales no existen</strong> en la app. Ni vehículos ni cubiertas tienen sucursal. Limitar por sucursal es una funcionalidad nueva entera, no un tilde más.
+</div>
+<p>El rol viaja firmado en el token de acceso (<code>services/auth.service.js:92</code>). Por eso hoy un cambio de rol no aplica hasta que el token se renueva. Con permisos por persona eso hay que cambiarlo (ver <a href="#tecnico">notas técnicas</a>).</p>
+
+<!-- ============================================================= -->
+<h2 id="lista">2. Lista de permisos (agrupada)</h2>
+<p>22 permisos en 6 grupos, escritos como los diría alguien del taller. Los marcados <span class="tag t-no">sensible</span> cambian o borran datos ya registrados, o dan poder sobre otras personas.</p>
+
+<div class="tbl-wrap"><table>
+  <tr><th>Grupo</th><th>Permiso (como se lee en pantalla)</th><th>Clave interna</th><th>Hoy lo tiene</th></tr>
+  <tr><td rowspan="7"><strong>Cubiertas</strong></td><td>Ver cubiertas y su historial</td><td><code>tires.view</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Dar de alta cubiertas nuevas</td><td><code>tires.create</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Montar y desmontar cubiertas en vehículos</td><td><code>tires.mount</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Mandar a recapar y recibir del recapado</td><td><code>tires.recap</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Editar datos de una cubierta</td><td><code>tires.edit</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Dar de baja (descartar) <span class="tag t-no">sensible</span></td><td><code>tires.discard</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Corregir o deshacer movimientos del historial <span class="tag t-no">sensible</span></td><td><code>tires.correct</code></td><td>Operario y Admin</td></tr>
+
+  <tr><td rowspan="6"><strong>Vehículos</strong></td><td>Ver vehículos y su historial</td><td><code>vehicles.view</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Crear vehículos y tipos de vehículo</td><td><code>vehicles.create</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Editar datos y ejes</td><td><code>vehicles.edit</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Cargar km y servicios</td><td><code>vehicles.km</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Bajar km (con motivo) <span class="tag t-no">sensible</span></td><td><code>vehicles.kmDown</code></td><td>Sólo Admin</td></tr>
+
+  <tr><td rowspan="3"><strong>Comprobantes</strong></td><td>Reimprimir comprobantes de movimientos</td><td><code>receipts.reprint</code></td><td>Operario y Admin</td></tr>
+  <tr><td>Ver el histórico de comprobantes y exportarlo</td><td><code>receipts.list</code></td><td>Sólo Admin</td></tr>
+  <tr><td>Cambiar el diseño del comprobante</td><td><code>receipts.design</code></td><td>Sólo Admin</td></tr>
+
+  <tr><td rowspan="2"><strong>Reportes</strong></td><td>Ver resumen y reportes</td><td><code>reports.view</code></td><td>Sólo Admin</td></tr>
+  <tr><td>Exportar reportes a planilla (CSV)</td><td><code>reports.export</code></td><td>Sólo Admin</td></tr>
+
+  <tr><td rowspan="2"><strong>Empresa</strong></td><td>Ver la configuración de la empresa</td><td><code>company.view</code></td><td>Sólo Admin</td></tr>
+  <tr><td>Cambiar configuración: estados, patente, impresión automática <span class="tag t-no">sensible</span></td><td><code>company.edit</code></td><td>Sólo Admin</td></tr>
+
+  <tr><td rowspan="2"><strong>Usuarios</strong></td><td>Ver la lista de usuarios</td><td><code>users.view</code></td><td>Sólo Admin</td></tr>
+  <tr><td>Crear, desactivar y resetear claves de usuarios</td><td><code>users.manage</code></td><td>Sólo Admin</td></tr>
+  <tr><td></td><td><strong>Gestionar usuarios y permisos (la llave)</strong> <span class="tag t-no">sensible</span></td><td><code>users.permissions</code></td><td>Sólo Admin</td></tr>
+</table></div>
+
+<h3>Qué dejé afuera a propósito</h3>
+<ul>
+  <li><strong>"Imprimir" al hacer un movimiento:</strong> no se permite ni se prohíbe por separado. La impresión es un efecto del movimiento (ver CLAUDE.md, la impresión no gatea la acción). Si puede montar, imprime su comprobante; si la empresa no quiere imprimir, ya existe <code>autoPrint</code>.</li>
+  <li><strong>"Borrar" cubiertas o vehículos:</strong> la app no borra; da de baja y corrige. El permiso real es "Dar de baja" y "Corregir o deshacer".</li>
+  <li><strong>Ver la guía, cambiar la propia clave, código de recuperación:</strong> los tiene todo el mundo siempre, no son tildes.</li>
+</ul>
+
+<h3>Reglas automáticas que evitan combinaciones raras</h3>
+<ul>
+  <li>Tildar cualquier acción de un grupo tilda solo el "Ver" de ese grupo (no se puede descartar lo que no se ve).</li>
+  <li>"Montar y desmontar" exige también "Ver vehículos".</li>
+  <li>"Exportar" exige "Ver" del mismo grupo. "La llave" exige "Crear, desactivar y resetear".</li>
+  <li>El panel administrativo aparece sólo si el usuario tiene al menos un permiso de Comprobantes (histórico o diseño), Reportes, Empresa o Usuarios, y dentro del panel sólo ve las secciones que le tocan.</li>
+</ul>
+
+<!-- ============================================================= -->
+<h2 id="opciones">3. Opciones de diseño</h2>
+
+<!-- ---------- Opción A ---------- -->
+<h3>Opción A: permisos 100% por usuario</h3>
+<p>Cada usuario tiene su lista de tildes y nada más. Al crear un usuario la lista arranca vacía (o con "Ver" de todo) y el administrador tilda uno por uno.</p>
+
+<div class="mock" aria-label="Boceto opción A">
+  <div class="bar">
+    <div class="who"><div class="av">JG</div><div><div><strong>Juan Gómez</strong></div><div class="muted">juan@tmbc.com.ar · Activo</div></div></div>
+    <div><span class="btn">Cancelar</span> <span class="btn pri">Guardar permisos</span></div>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="grp">
+        <div class="gh"><span>Cubiertas</span><span class="box part">-</span></div>
+        <div class="row"><span class="box on">✓</span>Ver cubiertas y su historial</div>
+        <div class="row"><span class="box on">✓</span>Dar de alta cubiertas nuevas</div>
+        <div class="row"><span class="box on">✓</span>Montar y desmontar en vehículos</div>
+        <div class="row"><span class="box"></span>Mandar a recapar y recibir</div>
+        <div class="row"><span class="box"></span>Editar datos de una cubierta</div>
+        <div class="row"><span class="box"></span>Dar de baja (descartar)<span class="danger">SENSIBLE</span></div>
+        <div class="row"><span class="box"></span>Corregir o deshacer movimientos<span class="danger">SENSIBLE</span></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><span>Vehículos</span><span class="box part">-</span></div>
+        <div class="row"><span class="box on">✓</span>Ver vehículos y su historial</div>
+        <div class="row"><span class="box"></span>Crear vehículos y tipos</div>
+        <div class="row"><span class="box"></span>Editar datos y ejes</div>
+        <div class="row"><span class="box on">✓</span>Cargar km y servicios</div>
+        <div class="row"><span class="box"></span>Bajar km (con motivo)<span class="danger">SENSIBLE</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="grp">
+        <div class="gh"><span>Comprobantes</span><span class="box part">-</span></div>
+        <div class="row"><span class="box on">✓</span>Reimprimir comprobantes</div>
+        <div class="row"><span class="box"></span>Ver histórico y exportarlo</div>
+        <div class="row"><span class="box"></span>Cambiar el diseño del comprobante</div>
+      </div>
+      <div class="grp">
+        <div class="gh"><span>Reportes</span><span class="box"></span></div>
+        <div class="row"><span class="box"></span>Ver resumen y reportes</div>
+        <div class="row"><span class="box"></span>Exportar a planilla</div>
+      </div>
+      <div class="grp">
+        <div class="gh"><span>Empresa</span><span class="box"></span></div>
+        <div class="row"><span class="box"></span>Ver configuración</div>
+        <div class="row"><span class="box"></span>Cambiar configuración<span class="danger">SENSIBLE</span></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><span>Usuarios</span><span class="box"></span></div>
+        <div class="row"><span class="box"></span>Ver la lista de usuarios</div>
+        <div class="row"><span class="box"></span>Crear, desactivar y resetear claves</div>
+        <div class="row"><span class="box"></span>Gestionar usuarios y permisos (la llave)<span class="danger">SENSIBLE</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="muted">El tilde del título de cada grupo marca o desmarca todo el grupo. "-" = grupo a medias.</div>
+</div>
+
+<div class="grid2">
+  <div class="card"><strong>Migración</strong><br>Script que recorre los usuarios: <code>tenant-admin</code> recibe los 22 tildes; <code>operator</code> recibe exactamente lo que puede hoy (Cubiertas y Vehículos completos menos "Bajar km", y "Reimprimir"). Nadie gana ni pierde nada el día del cambio. El campo <code>role</code> queda un tiempo sin uso y después se borra.</div>
+  <div class="card"><strong>Primer admin</strong><br>Ver <a href="#llave">sección 4</a>: es igual en las tres opciones. Al crear una empresa nueva, el primer usuario nace con los 22 tildes.</div>
+</div>
+<div class="grid2">
+  <div class="card"><ul class="pros">
+    <li>El modelo más simple de entender: lo que ves tildado es lo que puede.</li>
+    <li>Sin conceptos extra (ni roles ni plantillas).</li>
+  </ul></div>
+  <div class="card"><ul class="cons">
+    <li>Dar de alta a alguien es tildar 10 o 15 casillas a mano: lento y fácil equivocarse.</li>
+    <li>Dos operarios "iguales" terminan con permisos distintos sin que nadie lo note.</li>
+  </ul></div>
+</div>
+<p><span class="tag t-blue">Trabajo</span> unos 6 a 8 días: campo y validación en backend, chequeo en ~30 endpoints, script de migración, guardas de la llave, pantalla de permisos, esconder botones en la operación y en el panel, tests de cada endpoint protegido.</p>
+
+<!-- ---------- Opción B ---------- -->
+<h3>Opción B: permisos por usuario + plantillas que sólo pre-tildan</h3>
+<p>Igual que A, pero al crear un usuario se elige un punto de partida ("Operario de taller", "Encargado", "Administración"). La plantilla <strong>copia</strong> tildes y se olvida: no queda ningún vínculo, no es un rol. Después se puede tildar o destildar cualquier cosa. Cambiar una plantilla nunca toca a usuarios existentes.</p>
+
+<div class="mock" aria-label="Boceto opción B">
+  <div class="bar">
+    <div class="who"><div class="av">MR</div><div><div><strong>Nuevo usuario: María Ruiz</strong></div><div class="muted">maria@tmbc.com.ar</div></div></div>
+    <div><span class="btn">Cancelar</span> <span class="btn pri">Crear usuario</span></div>
+  </div>
+  <div class="muted">1. Elegí un punto de partida (después podés cambiar cualquier tilde)</div>
+  <div class="chips">
+    <span class="chip">Operario de taller</span>
+    <span class="chip sel">Encargado</span>
+    <span class="chip">Administración</span>
+    <span class="chip">Sin nada</span>
+  </div>
+  <div class="note">Se tildaron 15 permisos de "Encargado". Cambiar un tilde no afecta a nadie más.</div>
+  <div class="muted">2. Revisá los permisos</div>
+  <div class="cols">
+    <div>
+      <div class="grp">
+        <div class="gh"><span>Cubiertas</span><span class="box on">✓</span></div>
+        <div class="row"><span class="box on">✓</span>Ver cubiertas y su historial</div>
+        <div class="row"><span class="box on">✓</span>Dar de alta cubiertas nuevas</div>
+        <div class="row"><span class="box on">✓</span>Montar y desmontar en vehículos</div>
+        <div class="row"><span class="box on">✓</span>Mandar a recapar y recibir</div>
+        <div class="row"><span class="box on">✓</span>Editar datos de una cubierta</div>
+        <div class="row"><span class="box on">✓</span>Dar de baja (descartar)<span class="danger">SENSIBLE</span></div>
+        <div class="row"><span class="box on">✓</span>Corregir o deshacer movimientos<span class="danger">SENSIBLE</span></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><span>Vehículos</span><span class="box on">✓</span></div>
+        <div class="row muted">Los 5 permisos tildados · <u>ver detalle</u></div>
+      </div>
+    </div>
+    <div>
+      <div class="grp">
+        <div class="gh"><span>Comprobantes</span><span class="box part">-</span></div>
+        <div class="row"><span class="box on">✓</span>Reimprimir comprobantes</div>
+        <div class="row"><span class="box on">✓</span>Ver histórico y exportarlo</div>
+        <div class="row"><span class="box"></span>Cambiar el diseño del comprobante</div>
+      </div>
+      <div class="grp">
+        <div class="gh"><span>Reportes</span><span class="box on">✓</span></div>
+        <div class="row muted">Los 2 permisos tildados · <u>ver detalle</u></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><span>Empresa</span><span class="box"></span></div>
+        <div class="row muted">Ninguno · <u>ver detalle</u></div>
+      </div>
+      <div class="grp">
+        <div class="gh"><span>Usuarios</span><span class="box"></span></div>
+        <div class="row muted">Ninguno · <u>ver detalle</u></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tbl-wrap"><table>
+  <tr><th>Plantilla</th><th>Qué pre-tilda</th></tr>
+  <tr><td>Operario de taller</td><td>Ver, alta, montar/desmontar, recapado y editar cubiertas; ver vehículos y cargar km; reimprimir. Sin baja, sin corregir, sin panel.</td></tr>
+  <tr><td>Encargado</td><td>Todo Cubiertas y Vehículos (incluye baja, corregir y bajar km), comprobantes (sin diseño) y reportes. Sin Empresa ni Usuarios.</td></tr>
+  <tr><td>Administración</td><td>Los 22, incluida la llave.</td></tr>
+</table></div>
+<p class="muted">Las plantillas viven en el código (una lista fija), no en la base. Si TMBC pide otra, se agrega en una versión. Hacerlas editables por el cliente es otra pantalla más y no vale la pena con 15 usuarios.</p>
+
+<div class="grid2">
+  <div class="card"><strong>Migración</strong><br>Igual que A. Además, la lista de usuarios muestra "Igual a: Encargado" o "Personalizado" calculándolo al vuelo (compara tildes con las plantillas), sólo como ayuda visual.</div>
+  <div class="card"><strong>Primer admin</strong><br>Igual que A (sección 4). El usuario inicial de una empresa nueva se crea con "Administración".</div>
+</div>
+<div class="grid2">
+  <div class="card"><ul class="pros">
+    <li>Alta de usuario en 2 clics para el caso normal, sin perder el control fino.</li>
+    <li>Sin la trampa de los roles: cambiar a una persona nunca cambia a otra.</li>
+    <li>La etiqueta "Igual a Encargado / Personalizado" deja ver de un vistazo quién es distinto.</li>
+  </ul></div>
+  <div class="card"><ul class="cons">
+    <li>Un concepto más para explicar (aunque es el que ya conocen de cualquier formulario con valores por defecto).</li>
+    <li>Si un día cambian qué hace un "Encargado", hay que retocar a cada encargado a mano (con 15 personas, son minutos).</li>
+  </ul></div>
+</div>
+<p><span class="tag t-blue">Trabajo</span> lo de A + 1 día: plantillas, selector al crear, etiqueta en la lista. Total unos 7 a 9 días.</p>
+
+<!-- ---------- Opción C ---------- -->
+<h3>Opción C: B + alcance por sucursal</h3>
+<p>Además de los tildes, cada usuario tiene "Todas las sucursales" o una lista de sucursales. Sólo ve y opera vehículos y cubiertas de esas sucursales; los reportes se filtran igual.</p>
+
+<div class="mock" aria-label="Boceto opción C">
+  <div class="bar">
+    <div class="who"><div class="av">JG</div><div><div><strong>Juan Gómez</strong></div><div class="muted">Igual a: Operario de taller</div></div></div>
+    <div><span class="btn">Cancelar</span> <span class="btn pri">Guardar</span></div>
+  </div>
+  <div class="grp">
+    <div class="gh"><span>Sucursales que ve y opera</span></div>
+    <div class="seg"><span>Todas</span><span class="on">Sólo estas</span></div>
+    <div class="chips" style="margin-top:10px">
+      <span class="chip sel">✓ Neuquén</span>
+      <span class="chip">Bahía Blanca</span>
+      <span class="chip">Córdoba</span>
+    </div>
+    <div class="muted">Juan no va a ver vehículos ni cubiertas de Bahía Blanca ni de Córdoba, tampoco en reportes.</div>
+  </div>
+  <div class="grp">
+    <div class="gh"><span>Qué puede hacer</span></div>
+    <div class="row muted">(los mismos grupos de tildes de la opción B)</div>
+  </div>
+</div>
+
+<div class="card bad">
+  <strong>Lo que implica de verdad:</strong> hoy no existe "sucursal" en ningún dato. Hay que crear sucursales (ABM en Empresa), asignarle una a cada vehículo y a cada cubierta en depósito, migrar los datos actuales de TMBC (alguien tiene que decir qué vehículo es de dónde), resolver qué pasa cuando una cubierta o un camión cambia de sucursal, y filtrar <strong>cada</strong> consulta y <strong>cada</strong> reporte. Un filtro olvidado muestra datos de otra sucursal sin que nadie se entere.
+</div>
+<div class="grid2">
+  <div class="card"><strong>Migración</strong><br>Lo de B + todos los usuarios actuales arrancan en "Todas" (nadie pierde visibilidad) + crear las sucursales y repartir vehículos y cubiertas, con ayuda de TMBC.</div>
+  <div class="card"><strong>Primer admin</strong><br>Lo de la sección 4, y además: quien tiene la llave siempre ve "Todas" (si no, podría dar permisos sobre datos que no ve).</div>
+</div>
+<div class="grid2">
+  <div class="card"><ul class="pros">
+    <li>Cada sucursal ve lo suyo: listas más cortas y menos errores de "monté la cubierta del camión equivocado".</li>
+    <li>Reportes por sucursal sale casi gratis una vez que el dato existe.</li>
+  </ul></div>
+  <div class="card"><ul class="cons">
+    <li>Es el doble de trabajo que B y el de más riesgo.</li>
+    <li>Obliga a TMBC a cargar y mantener la sucursal de cada vehículo y cubierta.</li>
+    <li>Con 15 usuarios, el beneficio de esconder datos suele ser chico: casi todos son de confianza.</li>
+  </ul></div>
+</div>
+<p><span class="tag t-blue">Trabajo</span> lo de B + 7 a 10 días (modelo, ABM, migración de datos, filtro en todas las consultas y reportes, traslados entre sucursales, tests de aislamiento). Total unos 15 a 19 días.</p>
+
+<!-- ============================================================= -->
+<h2 id="llave">4. Que la empresa nunca se quede sin nadie que dé permisos</h2>
+<p>Hoy esto lo cuidan dos guardas sobre el rol admin. Con permisos, la pieza a cuidar es un solo tilde: <strong>"Gestionar usuarios y permisos" (la llave)</strong>. Reglas, iguales para A, B y C, todas chequeadas en el backend:</p>
+<ol>
+  <li>Siempre tiene que haber <strong>al menos un usuario activo con la llave</strong>. El backend rechaza cualquier cambio que deje cero: destildarla, desactivar al usuario o cambiarle los permisos. Mensaje: "Tiene que quedar al menos una persona que pueda dar permisos".</li>
+  <li><strong>Nadie se puede sacar la llave a sí mismo</strong>, aunque haya otro con llave. Se la tiene que sacar otra persona con llave. Evita el "me la saqué sin querer".</li>
+  <li><strong>No se puede dar lo que no se tiene</strong>: alguien con la llave sólo puede tildar permisos que él mismo tiene. Con la llave en manos de "Administración" (que tiene todo) en la práctica no molesta, y evita que alguien se arme a sí mismo vía otro usuario.</li>
+  <li>Recomendación a TMBC: <strong>dos personas con la llave</strong> (por ejemplo el dueño y el gerente). La pantalla de usuarios avisa en amarillo si hay una sola.</li>
+  <li><strong>Plan de rescate:</strong> un script en <code>backend/scripts/</code> que, contra un tenant y un email, le devuelve la llave a alguien. Sólo lo corre soporte (nosotros). Es la salida si todos los que la tenían se fueron de la empresa.</li>
+</ol>
+
+<!-- ============================================================= -->
+<h2 id="reco">5. Recomendación</h2>
+<div class="card reco">
+  <p><strong>Opción B, sin sucursales por ahora.</strong></p>
+  <ul>
+    <li>Con 10 a 15 personas y gente no técnica administrando, lo que más pesa es que dar de alta a alguien sea rápido y difícil de hacer mal. Las plantillas resuelven eso; los tildes resuelven "Juan puede todo menos descartar".</li>
+    <li>No son roles: tocar a una persona nunca toca a otra, que es justamente lo que Patricio quiere.</li>
+    <li>El día del cambio nadie gana ni pierde nada (la migración copia lo que hoy puede cada uno).</li>
+    <li>Sucursales: preguntarle a TMBC si hay alguien que <em>no debe</em> ver lo de otra sucursal. Si la respuesta es "no, sólo sería más cómodo", alcanza con un <strong>filtro por sucursal en las listas</strong> (comodidad, no seguridad), mucho más barato. Si la respuesta es "sí", se hace C como etapa 2: el diseño de B ya la deja enchufar.</li>
+  </ul>
+</div>
+
+<h3>Preguntas para TMBC antes de programar</h3>
+<ol>
+  <li>¿Hay alguien que no deba ver vehículos o cubiertas de otra sucursal, o sólo sería más cómodo?</li>
+  <li>¿Los operarios de hoy tienen que seguir pudiendo descartar y corregir movimientos? (Hoy pueden; con el cambio, la plantilla "Operario de taller" no lo trae.)</li>
+  <li>¿Quiénes van a tener la llave? (Ideal: dos personas.)</li>
+</ol>
+
+<!-- ============================================================= -->
+<h2 id="tecnico">6. Notas técnicas (para quien lo programe)</h2>
+<ul>
+  <li><strong>Dato:</strong> <code>permissions: [String]</code> en el <code>User</code> del control plane, validado con Zod contra una lista fija compartida (un archivo <code>permissions.js</code> en el backend, espejado en el frontend). Strings planos, sin objetos: fácil de migrar y de agregar <code>branches</code> después si se hace C.</li>
+  <li><strong>Que un cambio aplique al instante:</strong> hoy el rol viaja firmado en el JWT. Para permisos, leerlos de la base en cada request (una query por <code>_id</code>, como ya hace <code>requireActiveTenant</code> con el tenant; se puede unir en el mismo middleware). Con 15 usuarios el costo es despreciable, y sacarle un permiso a alguien rige en la siguiente acción, no en 15 minutos.</li>
+  <li><strong>Backend:</strong> <code>requirePermission('tires.discard')</code> reemplaza a <code>requireRole</code>, ruta por ruta (~30 endpoints de <code>tire.routes</code>, <code>vehicle.routes</code> y <code>admin.routes</code>). El chequeo de bajar km pasa a <code>vehicles.kmDown</code>. Las guardas de la llave van en <code>userAdmin.service.js</code>, reemplazando las dos de hoy.</li>
+  <li><strong>Frontend:</strong> <code>useAuth().can('tires.discard')</code> en lugar de <code>isAdmin</code>. Los botones que no se pueden usar se <strong>esconden</strong> (no se deshabilitan): menos confusión para el operario. El login devuelve la lista de permisos junto con el usuario.</li>
+  <li><strong>Demo:</strong> los usuarios de la plantilla Andes Cargo (admin y operario demo) entran en la migración igual que cualquier otro; el clon del tenant efímero copia permisos tal cual.</li>
+  <li><strong>Desktop viejo:</strong> un instalador anterior que todavía lee <code>role</code> no se rompe si durante una versión se sigue mandando <code>role</code> calculado (llave = <code>tenant-admin</code>, si no <code>operator</code>). Después se saca.</li>
+  <li><strong>Tests (TDD):</strong> por cada permiso, un test que el endpoint da 403 sin el tilde y pasa con él; tests de las 5 reglas de la llave; test de la migración (admin y operario quedan con lo mismo que hoy).</li>
+</ul>
+
+</main>
+</body>
+</html>
